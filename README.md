@@ -1,27 +1,54 @@
-# 🎮 Tic-Tac-Toe Game
+# XO Arena — Tic Tac Toe
 
-A simple and interactive **Tic-Tac-Toe** game built using **HTML, CSS, and JavaScript**. The game features two playing modes:
-1. **Play with System** – Compete against an AI opponent.
-2. **Play with Friend** – Enjoy a local multiplayer mode.
-![image](https://github.com/user-attachments/assets/730adef7-16e5-4a9f-80a6-08373f6a9c61)
+[Play the game](https://soumyamishra-7.github.io/Tic-Tac-Toe/)
 
+A responsive, dependency-free classic game with a full-search AI, local multiplayer, and optional live peer-to-peer rooms. Built with HTML, CSS and JavaScript by Soumya Mishra.
 
+## Features
 
-## 🚀 Features
-- 🎭 **Two Game Modes** – Play against AI or a friend.
-- 🎨 **Simple and Clean UI** – Easy-to-use interface.
-- ⚡ **Fast and Responsive** – Works on all modern browsers.
-- 🎉 **Fun and Engaging** – Classic Tic-Tac-Toe experience.
+- **AI opponent**: Easy (random legal moves), Medium (wins, blocks, and mixed optimal moves), Hard (full-depth minimax with alpha-beta pruning). Hard never loses with legal play, but a skilled player can draw.
+- **Turn safety**: the board is locked during AI and remote turns. The move engine validates turns, occupancy, bounds, and terminal conditions. Pending AI timers are cancelled on reset, undo, and mode changes.
+- **Local multiplayer**: two customizable player names on the same device.
+- **Online multiplayer**: create a room, copy its invite, and have a friend join. Host validates guest moves against the current round and ply, and synchronizes the game and scores. No account required.
+- **Share board**: copy a compact replay link to any current or finished game. Recipients can inspect the legal move history and start the same challenge. Player names are not included.
+- **Quality of life**: X/O selection, undo, hints, keyboard shortcuts (1–9), winning-cell highlights, round scores, move history and persistent AI win/draw/loss totals.
 
-## 🛠️ How to Run the Game?
-### **Method 1: Download and Open**
-1. **Download** the source code from [this repository](https://github.com/SoumyaMishra-7/Tic-Tac-Toe).
-2. Open `index.html` in any web browser.
+## Run
 
+Open `index.html`, or serve the folder locally:
 
+```bash
+python -m http.server 8000
+```
 
-### **Method 2: Clone and Run**
-If you have **Git**, run:
-```sh
-git clone https://github.com/SoumyaMishra-7/Tic-Tac-Toe.git
-cd Tic-Tac-Toe
+Use localhost or HTTPS for clipboard and online features. No build step is required for GitHub Pages. AI and local multiplayer work without a backend.
+
+### Online rooms
+
+Select **Online multiplayer** and click **Create online room**. Copy the invite and keep your tab open. The other player can open the link or enter its 8-character code and click Join. The host plays X and the guest plays O; the host starts new rounds (the guest can request one).
+
+Online play loads PeerJS 1.5.5 from jsDelivr on demand and uses its public signaling service to establish a WebRTC data channel. Rooms exist while the host stays connected; there is no account, central database, or durable room storage. Online connections may fail on restrictive networks or if the public service is unavailable. Recreate the room if the connection drops. AI, local mode and shareable replay links remain available. Invite links function as room access codes—share them only with intended players.
+
+## Architecture
+
+- `engine.js`: immutable legal move/replay functions, terminal state recognition, strategy engine, full-depth minimax.
+- `script.js`: UI, cancellation-safe AI scheduling, mode setup, round management, local storage, replay URLs and online transport.
+- `index.html`, `style.css`: responsive interface.
+- `tests/engine.test.cjs`: validates game rules and exhaustively tests Hard AI against every possible human response, as X and O.
+- `tests/browser.test.cjs`: optional Playwright integration suite, including turn-lock, reset, history, replay and host/guest synchronization with a mocked signaling transport.
+
+## Tests
+
+```bash
+node --test tests/engine.test.cjs
+```
+
+Optional browser integration tests (requires a browser installation):
+
+```bash
+npm install --no-save playwright
+npx playwright install chromium
+node --test tests/browser.test.cjs
+```
+
+The browser test mocks the public signaling transport and does not verify real internet connectivity.
