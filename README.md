@@ -1,4 +1,4 @@
-# XO Arena — Tic Tac Toe
+# Tic-Tac-Toe
 
 [Play the game](https://soumyamishra-7.github.io/Tic-Tac-Toe/)
 
@@ -33,7 +33,7 @@ Online play loads PeerJS 1.5.5 from jsDelivr on demand and uses its public signa
 
 - `engine.js`: immutable legal move/replay functions, terminal state recognition, strategy engine, full-depth minimax.
 - `script.js`: UI, cancellation-safe AI scheduling, mode setup, round management, local storage, replay URLs and online transport.
-- `index.html`, `arena-v2.css`: responsive interface.
+- `index.html`, `classic-arena-v3.css`: original navy, pink and green interface with responsive advanced controls.
 - `tests/engine.test.cjs`: validates game rules and exhaustively tests Hard AI against every possible human response, as X and O.
 - `tests/browser.test.cjs`: optional Playwright integration suite, including turn-lock, reset, history, replay and host/guest synchronization with a mocked signaling transport.
 

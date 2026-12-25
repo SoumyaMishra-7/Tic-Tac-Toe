@@ -31,7 +31,7 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
     const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
-    if(!['index.html','arena-v2.css','engine.js','script.js'].includes(name)){res.writeHead(404);res.end();return;}
+    if(!['index.html','classic-arena-v3.css','engine.js','script.js'].includes(name)){res.writeHead(404);res.end();return;}
     res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html');
     res.end(fs.readFileSync(path.join(root,name)));
   });
@@ -47,6 +47,7 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
     const count=p=>p.locator('.cell.occupied').count();
     const waitCount=(p,n)=>p.waitForFunction(n=>document.querySelectorAll('.cell.occupied').length===n,n);
     await page.goto(base);
+    await page.locator('[data-mode="system"]').click();await page.locator('#startGame').click();
     await cell(page,0).click();
     assert.equal(await cell(page,1).isDisabled(),true);
     await cell(page,1).evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true})));
@@ -54,9 +55,9 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
     await waitCount(page,2);assert.equal(await page.locator('.cell.mark-o').count(),1);
     await page.locator('#undo').click();assert.equal(await count(page),0);
     await cell(page,4).click();await page.locator('#newRound').click();await page.waitForTimeout(550);assert.equal(await count(page),0);
-    await page.locator('[data-mark="O"]').click();await page.locator('#startGame').click();await waitCount(page,1);assert.equal(await page.locator('.cell.mark-x').count(),1);
+    await page.locator('#exitToMenu').click();await page.locator('[data-mode="system"]').click();await page.locator('[data-mark="O"]').click();await page.locator('#startGame').click();await waitCount(page,1);assert.equal(await page.locator('.cell.mark-x').count(),1);
     await page.locator('#hint').click();assert.equal(await page.locator('.cell.hinted').count(),1);
-    await page.locator('[data-mode="friend"]').click();
+    await page.locator('#exitToMenu').click();await page.locator('[data-mode="friend"]').click();
     await page.locator('#friendX').fill('Alex');await page.locator('#friendO').fill('Sam');await page.locator('#startGame').click();
     for(const i of [0,3,1,4,2])await cell(page,i).click();
     assert.equal(await page.locator('#xScore').textContent(),'1');assert.equal(await page.locator('.winning').count(),3);
@@ -64,7 +65,7 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
     const shared=await page.evaluate(()=>navigator.clipboard.readText());assert.match(shared,/#board=/);
     const replay=await context.newPage();await replay.goto(shared);assert.equal(await count(replay),5);assert.equal(await cell(replay,6).isDisabled(),true);
     await replay.locator('#newRound').click();assert.equal(await count(replay),0);await replay.close();
-    await page.locator('[data-mode="online"]').click();await page.locator('#onlineName').fill('Host');await page.locator('#startGame').click();
+    await page.locator('#exitToMenu').click();await page.locator('[data-mode="online"]').click();await page.locator('#onlineName').fill('Host');await page.locator('#startGame').click();
     await page.waitForFunction(()=>!document.getElementById('copyInvite').disabled);
     await page.locator('#copyInvite').click();
     const invite=await page.evaluate(()=>navigator.clipboard.readText());assert.match(invite,/#room=/);
@@ -80,6 +81,7 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
     await page.locator('#newRound').click();await waitCount(guest,0);assert.equal(await guest.locator('#xScore').textContent(),'1');
     await guest.locator('#leaveRoom').click();await page.waitForFunction(()=>document.querySelector('#roomStatus').textContent.includes('disconnected'));assert.equal(await cell(page,0).isDisabled(),true);
     await page.locator('#leaveRoom').click();
+    await page.locator('[data-mode="system"]').click();await page.locator('#startGame').click();
     await page.setViewportSize({width:390,height:844});await page.waitForTimeout(100);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.equal(await page.locator('#board').isVisible(),true);

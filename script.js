@@ -23,6 +23,13 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200);
   }
   function cleanName(value, fallback) { return typeof value === 'string' ? value.trim().slice(0,24) || fallback : fallback; }
+  function showScreen(id) {
+    ['menu','nameEntry','game'].forEach(name => { $(name).hidden = name !== id; });
+  }
+  function returnToMenu() {
+    stopAI(); closeRoom(); clearHash(); mode='system'; replayView=false; state=E.fresh(); hinted=null;
+    showScreen('menu'); render();
+  }
   function selectMode(next) {
     selectedMode = next;
     document.querySelectorAll('[data-mode]').forEach(b => {
@@ -31,7 +38,9 @@
     $('systemSettings').hidden = next !== 'system';
     $('friendSettings').hidden = next !== 'friend';
     $('onlineSettings').hidden = next !== 'online';
-    $('startGame').replaceChildren(document.createTextNode(next === 'online' ? 'Create online room ' : 'Start new match '), Object.assign(document.createElement('span'), {textContent:'→'}));
+    $('startGame').textContent = next === 'online' ? 'Create Online Room' : 'Start Game';
+    $('setupTitle').textContent = next === 'online' ? 'Create or join a room' : 'Enter player names';
+    showScreen('nameEntry');
   }
   function setLevel(next) {
     if (!Object.hasOwn(levels,next)) return;
@@ -48,7 +57,7 @@
   }
   function stopAI() { generation++; clearTimeout(aiTimer); aiTimer = null; }
   function canMove() {
-    if (state.result || replayView) return false;
+    if ($('game').hidden || state.result || replayView) return false;
     if (mode === 'system') return state.turn === human;
     if (mode === 'online') return !!room?.ready && !room.pending && state.turn === room.mark;
     return true;
@@ -94,7 +103,7 @@
       cell.className = ['cell', mark && 'occupied mark-' + mark.toLowerCase(), state.result?.line.includes(i) && 'winning', hinted === i && !mark && 'hinted', thinking && !mark && 'wait-cell'].filter(Boolean).join(' ');
       if (cell.dataset.rendered !== mark) {
         cell.replaceChildren();
-        if (mark) cell.append(Object.assign(document.createElement('span'), {textContent:mark === 'X' ? '×' : '○'}));
+        if (mark) cell.append(Object.assign(document.createElement('span'), {textContent:mark}));
         cell.dataset.rendered = mark;
       }
       cell.setAttribute('aria-label', 'Row ' + (Math.floor(i/3)+1) + ', column ' + (i%3+1) + (mark ? ', ' + mark : ', empty'));
@@ -165,7 +174,7 @@
   function configure(nextMode, nextNames, nextLevel = selectedLevel, nextHuman = selectedMark) {
     stopAI(); closeRoom(); mode = nextMode; names = nextNames; level = nextLevel; human = nextHuman;
     state = E.fresh(); scores = {X:0,O:0,draw:0}; round = 1; hinted = null; replayView = false;
-    render(); scheduleAI();
+    showScreen('game'); render(); scheduleAI();
   }
   function startLocal() {
     if (selectedMode === 'online') { createRoom(); return; }
@@ -216,11 +225,11 @@
     // Share only mode, AI settings and moves; player names and room identifiers stay private.
     const payload = {v:1,m:mode === 'system' ? 'system' : 'friend',l:level,h:human,p:state.moves};
     const hash = 'board=' + encodeURIComponent(JSON.stringify(payload));
-    shareLink(publicURL(hash),'XO Arena • Match replay','Check out this Tic Tac Toe board and play the same challenge.');
+    shareLink(publicURL(hash),'Tic-Tac-Toe • Match replay','Check out this Tic Tac Toe board and play the same challenge.');
   }
   function shareInvite() {
     if (!room?.inviteReady) return;
-    shareLink(publicURL('room='+room.code),'XO Arena • Join my game','Join my live Tic Tac Toe room: '+room.code,false);
+    shareLink(publicURL('room='+room.code),'Tic-Tac-Toe • Join my game','Join my live Tic Tac Toe room: '+room.code,false);
   }
   // PeerJS public signaling for optional device-to-device play.
   // AI, local matches and replay links do not require it.
@@ -271,7 +280,7 @@
     const name=cleanName($('onlineName').value,role==='host'?'Player 1':'Player 2');
     names=role==='host'?{X:name,O:'Waiting…'}:{X:'Host',O:name};
     const r={role,code,mark:role==='host'?'X':'O',name,peer:null,conn:null,ready:false,inviteReady:false,pending:false,message:'Connecting to online service…',timeout:null};
-    room=r; selectMode('online'); render(); return r;
+    room=r; selectMode('online'); showScreen('game'); render(); return r;
   }
   function beginTimeout(r) {
     clearTimeout(r.timeout);
@@ -354,7 +363,7 @@
       stopAI(); closeRoom(); mode=payload.m; level=payload.l; human=payload.h; state=next; replayView=true; hinted=null;
       names=mode==='friend'?{X:'Player 1',O:'Player 2'}:human==='X'?{X:'Player',O:'AI'}:{X:'AI',O:'Player'};
       scores={X:0,O:0,draw:0}; round=1;
-      selectMode(mode); setMark(human); setLevel(level); render(); showToast('Shared board loaded.');
+      selectMode(mode); setMark(human); setLevel(level); showScreen('game'); render(); showToast('Shared board loaded.');
     } catch { showToast('This shared board is invalid. Start a new game.'); }
   }
   document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>selectMode(b.dataset.mode)));
@@ -362,12 +371,14 @@
   document.querySelectorAll('[data-mark]').forEach(b=>b.addEventListener('click',()=>setMark(b.dataset.mark)));
   cells.forEach((cell,i)=>cell.addEventListener('click',()=>clickCell(i)));
   $('startGame').addEventListener('click',startLocal);
+  $('backToMenu').addEventListener('click',returnToMenu);
+  $('exitToMenu').addEventListener('click',returnToMenu);
   $('newRound').addEventListener('click',newRound); $('undo').addEventListener('click',undo); $('hint').addEventListener('click',hint);
   $('joinRoom').addEventListener('click',()=>joinRoom($('joinCode').value));
   $('joinCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('joinCode').value);});
   $('copyInvite').addEventListener('click',shareInvite);
-  $('leaveRoom').addEventListener('click',()=>{ selectMode('system'); startLocal(); showToast('You left the room.'); });
-  $('shareApp').addEventListener('click',()=>shareLink(publicURL(),'XO Arena','Play Tic Tac Toe with me!'));
+  $('leaveRoom').addEventListener('click',()=>{ returnToMenu(); showToast('You left the room.'); });
+  $('shareApp').addEventListener('click',()=>shareLink(publicURL(),'Tic-Tac-Toe','Play Tic Tac Toe with me!'));
   $('shareMatch').addEventListener('click',shareMatch);
   $('clearStats').addEventListener('click',()=>{if(confirm('Reset your saved AI record?')){stats={win:0,draw:0,loss:0};saveStats();renderStats();}});
   document.addEventListener('keydown',e=>{

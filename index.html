@@ -1,34 +1,38 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111522">
-  <meta name="description" content="A modern Tic Tac Toe arena. Challenge unbeatable AI, play locally or invite a friend online.">
-  <title>Tic Tac Toe • XO Arena</title>
-  <link rel="stylesheet" href="arena-v2.css">
-  <script src="engine.js?v=2" defer></script>
-  <script src="script.js?v=2" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="description" content="Classic Tic-Tac-Toe with unbeatable AI, local multiplayer and shareable games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="classic-arena-v3.css">
+<script src="engine.js?v=3" defer></script>
+<script src="script.js?v=3" defer></script>
+<title>Tic-Tac-Toe</title>
 </head>
 <body>
-  <div class="shell">
-    <header class="header">
-      <a class="brand" href="./" aria-label="XO Arena home"><span class="logo"><b>×</b><i>○</i></span><span>XO<span class="brand-light">arena</span></span></a>
-      <div class="header-right"><span class="header-label"><span class="live-dot"></span> Play anytime</span><button id="shareApp" class="ghost small" type="button">↗ <span>Share game</span></button></div>
-    </header>
-    <main>
-      <section class="intro">
-        <div><p class="eyebrow">THE CLASSIC, EVOLVED</p><h1>Make your <em>move.</em></h1><p class="subtitle">One board. Three ways to play. Think ahead, outsmart your rival.</p></div>
-        <div class="intro-art" aria-hidden="true"><span>×</span><span>○</span><span>×</span></div>
-      </section>
-      <div class="arena">
-        <aside class="setup panel">
-          <div class="section-heading"><h2>Game setup</h2><span class="mini-label">MODE</span></div>
-          <div class="mode-options" role="group" aria-label="Game mode">
-            <button class="mode active" data-mode="system" aria-pressed="true"><span class="mode-icon cpu">⌘</span><span><strong>Play with AI</strong><small>Test your strategy</small></span><span class="radio-dot"></span></button>
-            <button class="mode" data-mode="friend" aria-pressed="false"><span class="mode-icon local">◉</span><span><strong>Local multiplayer</strong><small>Two players, one screen</small></span><span class="radio-dot"></span></button>
-            <button class="mode" data-mode="online" aria-pressed="false"><span class="mode-icon remote">↗</span><span><strong>Online multiplayer</strong><small>Invite a friend by link</small></span><span class="radio-dot"></span></button>
-          </div>
+<main>
+  <div class="container" id="menu">
+    <h1>Tic-Tac-Toe</h1>
+    <p>Choose a mode to start playing</p>
+    <div class="mode-selection">
+      <div class="mode-option">
+        <img src="system.jpg" alt="Play with System" class="mode-img">
+        <button data-mode="system" aria-pressed="true" type="button">Play with System</button>
+      </div>
+      <div class="mode-option">
+        <img src="friends.jpg" alt="Play with Friend" class="mode-img">
+        <button data-mode="friend" aria-pressed="false" type="button">Play with Friend</button>
+      </div>
+    </div>
+    <div class="menu-extra"><button data-mode="online" aria-pressed="false" type="button">Play Online ↗</button><button id="shareApp" type="button">Share Game</button></div>
+  </div>
+  <div class="container" id="nameEntry" hidden>
+    <h1>Tic-Tac-Toe</h1>
+    <p id="setupTitle">Enter player names</p>
           <div id="systemSettings" class="settings">
             <label class="field-label">Difficulty</label>
             <div class="segments" role="group" aria-label="AI difficulty">
@@ -52,11 +56,11 @@
             <label class="field-label" for="joinCode">Have a room code?</label>
             <div class="join-row"><input id="joinCode" maxlength="12" placeholder="ROOM CODE" autocomplete="off" spellcheck="false"><button id="joinRoom" class="secondary" type="button">Join</button></div>
           </div>
-          <button id="startGame" class="primary" type="button">Start new match <span>→</span></button>
-          <div class="setup-foot"><span class="lock-icon">◇</span><span>No account needed. Your AI and local games run entirely on this device.</span></div>
-        </aside>
+          <button id="startGame" class="primary" type="button">Start Game</button>
 
-        <section class="game panel" aria-label="Game arena">
+    <button id="backToMenu" class="back-button" type="button">Back to Menu</button>
+  </div>
+  <div class="container" id="game" hidden>
           <div class="game-top"><div><div class="mini-label" id="modeCaption">AI MATCH · HARD</div><h2 id="matchTitle">You vs AI</h2></div><span class="pill" id="gamePill"><span></span> Round 1</span></div>
           <div class="scoreboard">
             <div class="score x-score"><div class="score-symbol">×</div><div class="score-info"><span id="xName">You</span><strong id="xScore">0</strong></div></div>
@@ -65,7 +69,7 @@
           </div>
           <div id="status" class="status" aria-live="polite"><span class="status-dot"></span><span id="statusText">Your turn · X</span><span class="thinking" hidden><i></i><i></i><i></i></span></div>
           <div class="board-wrap">
-            <div id="board" class="board" aria-label="Tic Tac Toe board">
+            <div id="board" class="board grid" aria-label="Tic Tac Toe board">
               <button class="cell" data-cell="0" aria-label="Row 1, column 1"></button><button class="cell" data-cell="1" aria-label="Row 1, column 2"></button><button class="cell" data-cell="2" aria-label="Row 1, column 3"></button>
               <button class="cell" data-cell="3" aria-label="Row 2, column 1"></button><button class="cell" data-cell="4" aria-label="Row 2, column 2"></button><button class="cell" data-cell="5" aria-label="Row 2, column 3"></button>
               <button class="cell" data-cell="6" aria-label="Row 3, column 1"></button><button class="cell" data-cell="7" aria-label="Row 3, column 2"></button><button class="cell" data-cell="8" aria-label="Row 3, column 3"></button>
@@ -79,14 +83,14 @@
             <div><span class="mini-label">ONLINE ROOM</span><strong id="roomCode">—</strong></div><div class="room-controls"><button class="secondary" id="copyInvite">Copy invite</button><button class="secondary" id="leaveRoom">Leave</button></div>
             <p id="roomStatus" class="detail" role="status"></p>
           </div>
-        </section>
 
-        <aside class="side">
+    <div class="game-end-actions"><button id="shareMatch" type="button">Share Current Board</button><button id="exitToMenu" type="button">Exit to Menu</button></div>
+    <details class="match-details"><summary>Match history &amp; AI record</summary>
           <section class="panel activity">
             <div class="section-heading"><h2>Match history</h2><span id="moveCount" class="mini-label">0 MOVES</span></div>
             <ol id="moveList" class="move-list"></ol>
             <div id="emptyMoves" class="empty"><div class="empty-icon">▦</div><strong>No moves yet</strong><p>Every move appears here.</p></div>
-            <button id="shareMatch" type="button" class="secondary full">↗ Share current board</button>
+            
           </section>
           <section class="panel stats">
             <div class="section-heading"><h2>Your AI record</h2></div>
@@ -94,12 +98,10 @@
             <p class="detail">Results saved in this browser.</p>
             <button id="clearStats" class="text-button">Reset record</button>
           </section>
-          <section class="strategy"><span class="strategy-icon">✦</span><div><strong>Play smarter.</strong><p>Control the center, create forks, and block two-in-a-row threats.</p></div></section>
-        </aside>
-      </div>
-    </main>
-    <footer><span>Built by Soumya Mishra</span><span>XO Arena · <a href="https://github.com/SoumyaMishra-7/Tic-Tac-Toe" target="_blank" rel="noopener noreferrer">Source code ↗</a></span></footer>
+
+    </details>
   </div>
-  <div id="toast" class="toast" role="status" hidden></div>
+</main>
+<div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
