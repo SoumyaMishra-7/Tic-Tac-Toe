@@ -31,7 +31,7 @@ test('browser: AI lock, stale timer cancellation, local rounds, replay and onlin
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
     const name=url.pathname==='/'?'index.html':url.pathname.slice(1);
-    if(!['index.html','style.css','engine.js','script.js'].includes(name)){res.writeHead(404);res.end();return;}
+    if(!['index.html','arena-v2.css','engine.js','script.js'].includes(name)){res.writeHead(404);res.end();return;}
     res.setHeader('Content-Type',name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html');
     res.end(fs.readFileSync(path.join(root,name)));
   });
